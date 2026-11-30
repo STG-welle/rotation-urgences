@@ -85,7 +85,8 @@ async function main() {
   const weeklyDispatchKey = `weekly_${librevilleDate}`;
 
   const isMainGroup = chatId === (process.env.WHATSAPP_CHAT_ID || '120363428929551454@g.us');
-  const isForce = process.env.FORCE_SEND === 'true' || process.env.FORCE_SEND === true;
+  const isWorkflowDispatch = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+  const isForce = process.env.FORCE_SEND === 'true' || process.env.FORCE_SEND === true || isWorkflowDispatch;
 
   // Contrôle anti-doublon strict (Idempotence pour l'envoi hebdomadaire au groupe principal)
   if (isMainGroup && !activeRequestId && !isForce) {
