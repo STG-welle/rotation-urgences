@@ -619,71 +619,65 @@ serve(async (req: Request) => {
             }
           }
 
-          // CAS 2 : COMMANDE "pln" (Capture en direct à la demande)
+          // CAS 2 : COMMANDE "pln" (Planning hebdomadaire direct sans message intermédiaire)
           if (isPlnTrigger) {
-            console.log(`🤖 [BOT AUTORISÉ] Commande 'pln' reçue de ${senderName} dans ${chatId}. Déclenchement de la capture en direct...`);
+            console.log(`🤖 [BOT AUTORISÉ] Commande 'pln' reçue de ${senderName} dans ${chatId}. Envoi direct et immédiat du planning...`);
 
-            // 1. Message instantané de prise en compte dans la discussion demanderesse (personnelle ou groupe)
-            const sendMsgUrl = `${greenHost}/waInstance${greenInstanceId}/sendMessage/${greenApiToken}`;
+            const publicImageUrl = `https://raw.githubusercontent.com/STG-welle/rotation-urgences/main/planning-semaine.png?t=${Date.now()}`;
+            const hourLibreville = (new Date().getUTCHours() + 1) % 24;
+            const greeting = (hourLibreville >= 18 || hourLibreville < 5) ? "Bonsoir l'équipe !" : "Bonjour l'équipe !";
+            const captionText = `${greeting} Voici de nouveau l'emploi du temps des urgences pédiatriques de la semaine.\n\nBonne semaine à tous !`;
+
             try {
-              await fetch(sendMsgUrl, {
+              const sendFileUrl = `${greenHost}/waInstance${greenInstanceId}/sendFileByUrl/${greenApiToken}`;
+
+              let sendResp = await fetch(sendFileUrl, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                   chatId,
-                  message: "Demande reçue, veuillez patienter.",
+                  urlFile: publicImageUrl,
+                  fileName: "planning-semaine.png",
+                  caption: captionText,
                   quotedMessageId
                 })
               });
-            } catch (ackErr) {
-              console.warn("Échec message acquittement pln:", ackErr);
-            }
 
-            // 2. Enregistrer la demande ciblée dans Supabase (bot_capture_requests)
-            try {
-              const hourLibreville = (new Date().getUTCHours() + 1) % 24;
-              const greeting = (hourLibreville >= 18 || hourLibreville < 5) ? "Bonsoir l'équipe !" : "Bonjour l'équipe !";
-              const plnCaption = `${greeting} Voici l'emploi du temps des urgences pédiatriques pour la semaine prochaine.\n\nBonne semaine à tous !`;
+              let sendResult = await sendResp.json().catch(() => ({}));
 
-              await supabase.from("bot_capture_requests").insert({
-                chat_id: chatId,
-                sender: senderName,
-                caption: plnCaption,
-                status: "pending"
-              });
-            } catch (insErr) {
-              console.warn("Échec insertion bot_capture_requests:", insErr);
-            }
-
-            // 3. Déclencher GitHub Actions pour photographier le site et envoyer le résultat exclusivement à CE chatId
-            const githubPat = Deno.env.get("GITHUB_PAT") || "";
-            if (githubPat) {
-              try {
-                await fetch(`https://api.github.com/repos/STG-welle/rotation-urgences/actions/workflows/weekly-planning-screenshot.yml/dispatches`, {
+              if (!sendResp.ok || sendResult.error) {
+                console.warn("Retentative sendFileByUrl sans quote...", sendResult);
+                sendResp = await fetch(sendFileUrl, {
                   method: "POST",
-                  headers: {
-                    "Authorization": `Bearer ${githubPat}`,
-                    "User-Agent": "rotation-urgences-supabase",
-                    "Accept": "application/vnd.github.v3+json",
-                    "Content-Type": "application/json"
-                  },
-                  body: JSON.stringify({ ref: "main" })
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    chatId,
+                    urlFile: publicImageUrl,
+                    fileName: "planning-semaine.png",
+                    caption: captionText
+                  })
                 });
-                console.log(`🚀 Workflow de capture GitHub lancé pour expédition exclusive vers ${chatId} !`);
-              } catch (ghErr) {
-                console.error("Échec déclenchement workflow GitHub pln:", ghErr);
+                sendResult = await sendResp.json().catch(() => ({}));
               }
-            }
 
-            return new Response(
-              JSON.stringify({
-                success: true,
-                command: "pln",
-                mode: "on_demand_capture",
-                chatId
-              }),
-              { headers: { ...CORS_HEADERS, "Content-Type": "application/json" } }
-            );
+              console.log("✅ Résultat Green API sendFileByUrl (pln) :", JSON.stringify(sendResult));
+
+              return new Response(
+                JSON.stringify({
+                  success: true,
+                  command: "pln",
+                  chatId,
+                  idMessage: sendResult.idMessage
+                }),
+                { headers: { ...CORS_HEADERS, "Content-Type": "application/json" } }
+              );
+            } catch (sendErr) {
+              console.error("❌ Erreur expédition planning via sendFileByUrl :", sendErr);
+              return new Response(
+                JSON.stringify({ error: (sendErr as Error).message }),
+                { status: 500, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } }
+              );
+            }
           }
         }
 
