@@ -29,6 +29,9 @@
     // Navigation & Affichage
     selectedEquipe: '1', // Équipe 1 par défaut ('1' ou '2')
     adminFilterEquipe: '1', // Filtre admin ('1', '2' ou 'all')
+    adminActiveSection: 'effectifs', // Onglet actif dans l'espace Admin
+    adminSearchQuery: '', // Recherche rapide dans l'espace Admin
+    capturePreviewOffset: null, // Semaine affichée dans l'aperçu intégré (null = auto)
     weekOffset: 0,
     simulatedDayOffset: 0, // 0 = temps réel, 1 = simule demain, 2 = après-demain, etc.
     selectedDayIndex: null, // 0 = Lundi, ..., 6 = Dimanche (par défaut = aujourd'hui)
@@ -1083,8 +1086,282 @@
   }
 
   // ============================================================================
-  // MODE CAPTURE ÉCRAN BOT : 2 ÉQUIPES COMBINÉES (?mode=capture)
+  // MODE CAPTURE ÉCRAN BOT & APERÇU INTÉGRÉ : 2 ÉQUIPES COMBINÉES
   // ============================================================================
+  function getDefaultCaptureOffset() {
+    const urlParams = new URLSearchParams(window.location.search);
+    let targetOffset = state.weekOffset;
+
+    if (urlParams.get('week') === 'next') {
+      return 1;
+    } else if (urlParams.get('week') === 'current') {
+      return 0;
+    } else if (urlParams.has('week')) {
+      const parsed = parseInt(urlParams.get('week'), 10);
+      if (!isNaN(parsed)) return parsed;
+    }
+
+    // Le dimanche soir, le planning hebdomadaire prépare la semaine qui démarre lundi (+1)
+    const now = new Date();
+    if (state.simulatedDayOffset) now.setDate(now.getDate() + state.simulatedDayOffset);
+    if (now.getDay() === 0) {
+      targetOffset = 1;
+    }
+    return targetOffset;
+  }
+
+  function buildPlanningCaptureHtml(targetOffset) {
+    const s1 = calculateDailySchedule(targetOffset, '1');
+    const s2 = calculateDailySchedule(targetOffset, '2');
+
+    const shift1 = s1.currentTeamShift;
+    const shift2 = s2.currentTeamShift;
+    const roomCaps = getRoomCapacities();
+
+    function generateTeamBlock(sched, teamNum, shiftInfo) {
+      const activeCount = sched.activeStagiaires.length;
+      const isMorning = shiftInfo.shift === 'matin';
+      const timeRange = isMorning ? '07h30 – 12h00' : '12h00 – 17h00';
+      const headerAccent = isMorning
+        ? 'bg-gradient-to-r from-slate-50 via-amber-50/50 to-white border-b border-slate-200'
+        : 'bg-gradient-to-r from-slate-50 via-indigo-50/50 to-white border-b border-slate-200';
+      const teamBadgeClass = isMorning
+        ? 'bg-slate-900 text-white'
+        : 'bg-indigo-950 text-white';
+      const badgeClass = isMorning
+        ? 'bg-amber-100/90 text-amber-950 border-amber-300'
+        : 'bg-indigo-100/90 text-indigo-950 border-indigo-300';
+      const shiftIcon = isMorning
+        ? `<svg class="w-4 h-4 text-amber-600 inline shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"/></svg>`
+        : `<svg class="w-4 h-4 text-indigo-700 inline shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>`;
+
+      let thCols = '';
+      for (let d = 0; d < 5; d++) {
+        const day = sched.daysData[d];
+        thCols += `
+          <th class="px-2.5 py-2.5 text-center border-b border-r last:border-r-0 border-slate-300 bg-slate-100/90 text-slate-800">
+            <div class="text-[11px] font-black uppercase tracking-wider text-slate-800">${day.dayInfo.label}</div>
+            <div class="text-[11px] font-semibold text-slate-500 mt-0.5">${day.dateFormatted}</div>
+          </th>
+        `;
+      }
+
+      const roomsConfig = [
+        {
+          code: 'SECTEUR 01',
+          name: 'Triage',
+          maxCap: roomCaps[0],
+          border: 'border-l-4 border-l-blue-600',
+          rowTint: 'bg-blue-50/45',
+          codeText: 'text-blue-700',
+          dot: 'bg-blue-600',
+          role: 'Accueil & Orientation'
+        },
+        {
+          code: 'SECTEUR 02',
+          name: 'Piquage',
+          maxCap: roomCaps[1],
+          border: 'border-l-4 border-l-emerald-600',
+          rowTint: 'bg-emerald-50/45',
+          codeText: 'text-emerald-700',
+          dot: 'bg-emerald-600',
+          role: 'Soins & Bilans'
+        },
+        {
+          code: 'SECTEUR 03',
+          name: 'Déchocage',
+          maxCap: roomCaps[2],
+          border: 'border-l-4 border-l-rose-600',
+          rowTint: 'bg-rose-50/45',
+          codeText: 'text-rose-700',
+          dot: 'bg-rose-600',
+          role: 'Urgences Absolues'
+        },
+        {
+          code: 'SECTEUR 04',
+          name: 'Observation',
+          maxCap: roomCaps[3],
+          border: 'border-l-4 border-l-purple-600',
+          rowTint: 'bg-purple-50/45',
+          codeText: 'text-purple-700',
+          dot: 'bg-purple-600',
+          role: 'Surveillance'
+        }
+      ];
+
+      let rowsHtml = '';
+      for (let r = 0; r < 4; r++) {
+        const rc = roomsConfig[r];
+        let cellsHtml = '';
+
+        for (let d = 0; d < 5; d++) {
+          const roomAssigned = sched.daysData[d].roomAssignments[r];
+          const students = roomAssigned?.students || [];
+
+          let pills = '';
+          if (students.length === 0) {
+            pills = '<span class="text-xs text-slate-300 font-semibold py-2 block text-center">—</span>';
+          } else {
+            pills = students
+              .map((s) => {
+                const isJournee = s.disponibilite === 'journee';
+                if (isJournee) {
+                  return `
+                    <div class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300/90 text-amber-950 shadow-2xs">
+                      <div class="flex items-start gap-1.5 leading-snug">
+                        <span class="w-2 h-2 rounded-full ${rc.dot} shrink-0 mt-1"></span>
+                        <span class="text-xs font-extrabold break-words min-w-0">${escapeHtml(s.nom)}</span>
+                      </div>
+                      <div class="mt-1 pl-3.5">
+                        <span class="inline-block px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950 text-[9px] font-black uppercase tracking-wide leading-none">
+                          Journée continue
+                        </span>
+                      </div>
+                    </div>
+                  `;
+                }
+                return `
+                  <div class="px-2.5 py-1.5 rounded-lg bg-slate-50/80 border border-slate-200/90 text-slate-900 shadow-2xs flex items-start gap-1.5 leading-snug">
+                    <span class="w-2 h-2 rounded-full ${rc.dot} shrink-0 mt-1"></span>
+                    <span class="text-xs font-bold break-words min-w-0">${escapeHtml(s.nom)}</span>
+                  </div>
+                `;
+              })
+              .join('');
+          }
+
+          cellsHtml += `
+            <td class="p-2 border-r last:border-r-0 border-slate-200 bg-white align-top">
+              <div class="flex flex-col gap-1.5">
+                ${pills}
+              </div>
+            </td>
+          `;
+        }
+
+        rowsHtml += `
+          <tr class="border-b last:border-b-0 border-slate-200">
+            <td class="px-3.5 py-3 border-r border-slate-300 ${rc.rowTint} ${rc.border} align-middle">
+              <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="text-[10px] font-black uppercase tracking-wider ${rc.codeText} leading-none">${rc.code}</span>
+                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white text-slate-600 border border-slate-200/90 leading-none">Max ${rc.maxCap}</span>
+              </div>
+              <div class="text-sm font-black text-slate-900 leading-tight">${rc.name}</div>
+              <div class="text-[11px] font-medium text-slate-600 mt-0.5">${rc.role}</div>
+            </td>
+            ${cellsHtml}
+          </tr>
+        `;
+      }
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-300 overflow-hidden shadow-xs">
+          <!-- Bandeau de l'équipe -->
+          <div class="px-4 py-3 ${headerAccent} flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3.5 py-1.5 ${teamBadgeClass} text-xs font-black rounded-xl tracking-wider uppercase shadow-2xs">
+                ÉQUIPE ${teamNum}
+              </span>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border ${badgeClass}">
+                ${shiftIcon}
+                <span>${shiftInfo.label}</span>
+                <span class="opacity-50">•</span>
+                <span class="font-extrabold">${timeRange}</span>
+              </div>
+            </div>
+            <div class="px-3 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600 shadow-2xs">
+              Effectif : <span class="text-slate-900 font-black">${activeCount} stagiaire${activeCount > 1 ? 's' : ''} actif${activeCount > 1 ? 's' : ''}</span>
+            </div>
+          </div>
+
+          <!-- Tableau des 4 salles -->
+          <table class="w-full table-fixed border-collapse text-xs">
+            <thead>
+              <tr>
+                <th class="w-[198px] px-3.5 py-2.5 text-left border-b border-r border-slate-300 bg-slate-100/90 text-slate-700 font-black uppercase tracking-wider text-[11px]">
+                  Poste / Secteur
+                </th>
+                ${thCols}
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="w-full max-w-[1240px] mx-auto bg-white rounded-3xl border border-slate-300 shadow-lg overflow-hidden">
+        
+        <!-- EN-TÊTE INSTITUTIONNEL DU PLANNING -->
+        <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white px-7 py-5 border-b border-slate-800">
+          <div class="flex items-center justify-between gap-6">
+            <div class="flex items-center gap-4 min-w-0 flex-1">
+              <div class="w-16 h-16 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+                <img src="logo-chul.png" alt="Logo CHUL" class="w-full h-full object-contain">
+              </div>
+              <div class="min-w-0">
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-blue-300">
+                  Centre Hospitalier Universitaire de Libreville (CHUL) • Urgences Pédiatriques
+                </div>
+                <h1 class="text-2xl font-black text-white tracking-tight leading-tight mt-0.5">
+                  Planning Hebdomadaire des Rotations Cliniques
+                </h1>
+                <div class="text-xs text-slate-300 font-medium mt-1">
+                  Affectation officielle par secteur : Triage • Piquage • Déchocage • Observation
+                </div>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-black shadow-xs">
+                <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>Semaine du Lundi ${formatDateShort(s1.targetMonday)} au Dimanche ${formatDateShort(s1.targetSunday)}</span>
+              </div>
+              <div class="text-[11px] font-semibold text-blue-200/90 mt-1.5">
+                Alternance hebdomadaire Matinée (07h30–12h00) / Après-midi (12h00–17h00)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CORPS DU PLANNING : ÉQUIPES 1 & 2 -->
+        <div class="p-6 space-y-5 bg-slate-50/40">
+          <!-- SECTION 1 : ÉQUIPE 1 -->
+          ${generateTeamBlock(s1, '1', shift1)}
+
+          <!-- SÉPARATEUR INSTITUTIONNEL -->
+          <div class="flex items-center gap-4 py-0.5">
+            <div class="flex-1 border-t border-dashed border-slate-300"></div>
+            <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-black text-slate-500 uppercase tracking-widest shadow-2xs">
+              Rotation Clinique • Urgences Pédiatriques CHUL
+            </span>
+            <div class="flex-1 border-t border-dashed border-slate-300"></div>
+          </div>
+
+          <!-- SECTION 2 : ÉQUIPE 2 -->
+          ${generateTeamBlock(s2, '2', shift2)}
+        </div>
+
+        <!-- PIED DE CAPTURE OFFICIEL -->
+        <div class="px-7 py-3.5 bg-slate-100/80 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600 font-semibold">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span>Samedi &amp; Dimanche : Repos (R.A.S) • Reprise de la rotation lundi à 07h30</span>
+          </div>
+          <div>
+            Portail du service : <span class="font-bold text-slate-900">https://stg-welle.github.io/rotation-urgences/</span>
+          </div>
+        </div>
+
+      </div>
+    `;
+  }
+
   function renderCaptureMode() {
     const screenshotZone = document.getElementById('planning-screenshot-zone');
     const interactiveZone = document.getElementById('interactive-app-zone');
@@ -1099,216 +1376,41 @@
     if (!screenshotZone) return;
     screenshotZone.classList.remove('hidden');
 
-    // Détermination de la semaine cible pour la capture
-    const urlParams = new URLSearchParams(window.location.search);
-    let targetOffset = state.weekOffset;
-
-    if (urlParams.get('week') === 'next') {
-      targetOffset = 1;
-    } else if (urlParams.get('week') === 'current') {
-      targetOffset = 0;
-    } else if (urlParams.has('week')) {
-      const parsed = parseInt(urlParams.get('week'), 10);
-      if (!isNaN(parsed)) targetOffset = parsed;
-    } else {
-      // DÉTECTION INTELLIGENTE DU DIMANCHE (Robot & Envoi WhatsApp) :
-      // Le dimanche soir, la semaine de travail est terminée depuis vendredi.
-      // Tout planning hebdomadaire diffusé le dimanche prépare obligatoirement la semaine qui démarre demain lundi (+1 semaine) !
-      const now = new Date();
-      if (state.simulatedDayOffset) now.setDate(now.getDate() + state.simulatedDayOffset);
-      if (now.getDay() === 0) {
-        targetOffset = 1;
-      }
-    }
-
-    // Calculer le planning de la semaine cible pour Équipe 1 et Équipe 2
-    const s1 = calculateDailySchedule(targetOffset, '1');
-    const s2 = calculateDailySchedule(targetOffset, '2');
-
-    const shift1 = s1.currentTeamShift;
-    const shift2 = s2.currentTeamShift;
-
-    // Helper pour générer le tableau des 4 salles d'une équipe
-    function generateTeamBlock(sched, teamNum, shiftInfo) {
-      const activeCount = sched.activeStagiaires.length;
-      const isMorning = shiftInfo.shift === 'matin';
-      const badgeClass = isMorning
-        ? 'bg-amber-100 text-amber-950 border-amber-300'
-        : 'bg-indigo-100 text-indigo-950 border-indigo-300';
-      const shiftIcon = isMorning
-        ? `<svg class="w-4 h-4 text-amber-700 inline shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"/></svg>`
-        : `<svg class="w-4 h-4 text-indigo-700 inline shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>`;
-
-      // En-têtes des 5 jours ouvrés (Lundi à Vendredi)
-      let thCols = '';
-      for (let d = 0; d < 5; d++) {
-        const day = sched.daysData[d];
-        thCols += `
-          <th class="p-2.5 text-center border border-slate-300 bg-slate-100 text-slate-800 font-bold min-w-[155px]">
-            <div class="text-xs uppercase tracking-wider text-slate-700">${day.dayInfo.label}</div>
-            <div class="text-[11px] font-semibold text-slate-500">${day.dateFormatted}</div>
-          </th>
-        `;
-      }
-
-      // Configuration des 4 salles
-      const roomCaps = getRoomCapacities();
-      const roomsConfig = [
-        { code: 'SECTEUR 01', name: 'Triage', maxCap: roomCaps[0], border: 'border-l-4 border-l-blue-600', dot: 'bg-blue-600', role: 'Accueil & Orientation' },
-        { code: 'SECTEUR 02', name: 'Piquage', maxCap: roomCaps[1], border: 'border-l-4 border-l-emerald-600', dot: 'bg-emerald-600', role: 'Soins & Bilans' },
-        { code: 'SECTEUR 03', name: 'Déchocage', maxCap: roomCaps[2], border: 'border-l-4 border-l-rose-600', dot: 'bg-rose-600', role: 'Urgences Absolues' },
-        { code: 'SECTEUR 04', name: 'Observation', maxCap: roomCaps[3], border: 'border-l-4 border-l-purple-600', dot: 'bg-purple-600', role: 'Surveillance' }
-      ];
-
-      let rowsHtml = '';
-      for (let r = 0; r < 4; r++) {
-        const rc = roomsConfig[r];
-        let cellsHtml = '';
-
-        for (let d = 0; d < 5; d++) {
-          const roomAssigned = sched.daysData[d].roomAssignments[r];
-          const students = roomAssigned?.students || [];
-
-          let pills = '';
-          if (students.length === 0) {
-            pills = '<span class="text-xs text-slate-400 italic py-1 block text-center">—</span>';
-          } else {
-            pills = students
-              .map((s) => `
-                <div class="px-2.5 py-1 rounded-md ${s.disponibilite === 'journee' ? 'bg-amber-50 border-amber-300 text-amber-950' : 'bg-white border-slate-300 text-slate-900'} border text-xs font-bold shadow-2xs flex items-center justify-between gap-1.5">
-                  <div class="flex items-center gap-1.5 truncate">
-                    <span class="w-1.5 h-1.5 rounded-full ${rc.dot} shrink-0"></span>
-                    <span class="truncate">${escapeHtml(s.nom)}</span>
-                  </div>
-                  ${s.disponibilite === 'journee' ? '<span class="text-[8px] font-extrabold text-amber-800 shrink-0">Journée continue</span>' : ''}
-                </div>
-              `)
-              .join('');
-          }
-
-          cellsHtml += `
-            <td class="p-2 border border-slate-300 bg-white align-top">
-              <div class="flex flex-col gap-1.5">
-                ${pills}
-              </div>
-            </td>
-          `;
-        }
-
-        rowsHtml += `
-          <tr class="border-b border-slate-300">
-            <td class="p-3 border border-slate-300 bg-slate-50 font-bold ${rc.border} align-middle">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 leading-none mb-1">${rc.code}</div>
-              <div class="text-sm font-black text-slate-900 leading-tight">${rc.name}</div>
-              <div class="text-[11px] font-semibold text-slate-500 mt-0.5">${rc.role} <span class="text-[10px] font-bold text-slate-400">• Max ${rc.maxCap}</span></div>
-            </td>
-            ${cellsHtml}
-          </tr>
-        `;
-      }
-
-      return `
-        <div class="bg-white rounded-2xl border-2 border-slate-300 overflow-hidden shadow-xs space-y-0">
-          <!-- Bandeau de l'équipe -->
-          <div class="p-3.5 bg-slate-50 border-b border-slate-300 flex items-center justify-between flex-wrap gap-2">
-            <div class="flex items-center gap-3">
-              <span class="px-3 py-1 bg-slate-900 text-white text-xs font-black rounded-lg tracking-wider uppercase">
-                ÉQUIPE ${teamNum}
-              </span>
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border ${badgeClass}">
-                ${shiftIcon}
-                <span>${shiftInfo.label}</span>
-              </div>
-            </div>
-            <div class="text-xs font-bold text-slate-600">
-              Effectif : <span class="text-slate-900 font-black">${activeCount} stagiaire${activeCount > 1 ? 's' : ''} actif${activeCount > 1 ? 's' : ''}</span>
-            </div>
-          </div>
-
-          <!-- Tableau des 4 salles -->
-          <div class="overflow-x-auto">
-            <table class="w-full border-collapse border border-slate-300 text-xs">
-              <thead>
-                <tr>
-                  <th class="p-2.5 text-left border border-slate-300 bg-slate-100 text-slate-700 font-bold w-48">
-                    Poste / Secteur
-                  </th>
-                  ${thCols}
-                </tr>
-              </thead>
-              <tbody>
-                ${rowsHtml}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    screenshotZone.innerHTML = `
-      <div class="w-full max-w-[1240px] mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-300 shadow-md space-y-6">
-        
-        <!-- EN-TÊTE PRINCIPAL DE LA CAPTURE -->
-        <div class="flex items-center justify-between pb-5 border-b-2 border-slate-200 gap-4">
-          <div class="flex items-center gap-4 min-w-0">
-            <div class="w-14 h-14 rounded-xl bg-white border border-slate-300 p-1 flex items-center justify-center shadow-xs shrink-0 overflow-hidden">
-              <img src="logo-chul.png" alt="Logo CHUL" class="w-full h-full object-contain">
-            </div>
-            <div class="min-w-0">
-              <div class="text-xs font-black uppercase tracking-wider text-blue-700">
-                Centre Hospitalier Universitaire de Libreville (CHUL)
-              </div>
-              <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight truncate">
-                Planning Hebdomadaire • Rotation des Urgences Pédiatriques
-              </h1>
-              <div class="text-xs text-slate-500 font-semibold">
-                Affectation officielle des stagiaires par secteur (Triage • Piquage • Déchocage • Observation)
-              </div>
-            </div>
-          </div>
-
-          <div class="text-right shrink-0">
-            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-black shadow-xs">
-              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-              </svg>
-              <span>Semaine du Lundi ${formatDateShort(s1.targetMonday)} au Dimanche ${formatDateShort(s1.targetSunday)}</span>
-            </div>
-            <div class="text-[11px] font-semibold text-slate-500 mt-1">
-              Alternance hebdomadaire Matin / Après-midi
-            </div>
-          </div>
-        </div>
-
-        <!-- SECTION 1 : ÉQUIPE 1 -->
-        ${generateTeamBlock(s1, '1', shift1)}
-
-        <!-- SÉPARATEUR VISUEL PROPRE -->
-        <div class="flex items-center gap-4 my-3">
-          <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
-          <span class="text-xs font-black text-slate-400 uppercase tracking-widest">• Rotation Clinique Urgences Pédiatriques •</span>
-          <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
-        </div>
-
-        <!-- SECTION 2 : ÉQUIPE 2 -->
-        ${generateTeamBlock(s2, '2', shift2)}
-
-        <!-- PIED DE CAPTURE OFFICIEL -->
-        <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 font-semibold">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-            <span>Samedi & Dimanche : Repos (R.A.S) • Reprise de la rotation lundi à 07h30</span>
-          </div>
-          <div>
-            Application web : <span class="font-bold text-slate-800">https://stg-welle.github.io/rotation-urgences/</span>
-          </div>
-        </div>
-
-      </div>
-    `;
+    const targetOffset = getDefaultCaptureOffset();
+    screenshotZone.innerHTML = buildPlanningCaptureHtml(targetOffset);
 
     // Attribut clé pour signaler à Playwright que les données sont complètement chargées
     screenshotZone.setAttribute('data-loaded', 'true');
+  }
+
+  function renderCapturePreviewModal() {
+    const container = document.getElementById('capture-preview-content');
+    const weekLabel = document.getElementById('capture-preview-week-label');
+    const btnCurrent = document.getElementById('btn-preview-week-current');
+    const btnNext = document.getElementById('btn-preview-week-next');
+    if (!container) return;
+
+    const offset = state.capturePreviewOffset !== null ? state.capturePreviewOffset : getDefaultCaptureOffset();
+    container.innerHTML = buildPlanningCaptureHtml(offset);
+
+    if (weekLabel) {
+      weekLabel.textContent = offset === 1 ? 'Semaine prochaine (Envoi Dim. 19h)' : 'Semaine en cours';
+    }
+    if (btnCurrent && btnNext) {
+      if (offset === 1) {
+        btnNext.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-slate-900 transition cursor-pointer';
+        btnCurrent.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white transition cursor-pointer';
+      } else {
+        btnCurrent.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-slate-900 transition cursor-pointer';
+        btnNext.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white transition cursor-pointer';
+      }
+    }
+  }
+
+  function openCapturePreviewModal(forcedOffset = null) {
+    state.capturePreviewOffset = forcedOffset !== null ? forcedOffset : getDefaultCaptureOffset();
+    renderCapturePreviewModal();
+    openModal('capture-preview-modal');
   }
 
   function renderTeamSwitcher(schedule) {
@@ -1956,9 +2058,27 @@
   }
 
   // ============================================================================
-  // PANEL D'ADMINISTRATION
+  // PANEL D'ADMINISTRATION (NAVIGATION PAR ONGLETS & GESTION ÉPURÉE)
   // ============================================================================
+  function switchAdminSection(section) {
+    const valid = ['effectifs', 'diffusion', 'parametres'].includes(section) ? section : 'effectifs';
+    state.adminActiveSection = valid;
+
+    const sections = ['effectifs', 'diffusion', 'parametres'];
+    const activeBtnClass = 'py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-black transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-xs cursor-pointer';
+    const inactiveBtnClass = 'py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+
+    sections.forEach((sec) => {
+      const btn = document.getElementById(`admin-nav-${sec}`);
+      const panel = document.getElementById(`admin-panel-${sec}`);
+      if (btn) btn.className = sec === valid ? activeBtnClass : inactiveBtnClass;
+      if (panel) panel.classList.toggle('hidden', sec !== valid);
+    });
+  }
+
   function renderAdminPanel() {
+    switchAdminSection(state.adminActiveSection || 'effectifs');
+
     const list = document.getElementById('admin-stagiaires-list');
     const totalSpan = document.getElementById('admin-count-total');
     const activeSpan = document.getElementById('admin-count-active');
@@ -2002,8 +2122,8 @@
     if (tabTeam2Count) tabTeam2Count.textContent = countJournee > 0 ? `${countTeam2} (+${countJournee})` : countTeam2;
     if (tabAllCount) tabAllCount.textContent = countAll;
 
-    const activeTabClass = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-black transition bg-white text-blue-900 shadow-2xs border border-blue-200';
-    const inactiveTabClass = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 hover:bg-white/50';
+    const activeTabClass = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-black transition bg-white text-blue-900 shadow-2xs border border-blue-200 cursor-pointer';
+    const inactiveTabClass = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer';
 
     if (tabTeam1) tabTeam1.className = state.adminFilterEquipe === '1' ? activeTabClass : inactiveTabClass;
     if (tabTeam2) tabTeam2.className = state.adminFilterEquipe === '2' ? activeTabClass : inactiveTabClass;
@@ -2012,20 +2132,20 @@
     // Résumé de la répartition des 4 groupes pour l'équipe en cours
     if (summaryEl) {
       const groupStyles = [
-        'bg-blue-50 text-blue-900 border-blue-200',
-        'bg-emerald-50 text-emerald-900 border-emerald-200',
-        'bg-rose-50 text-rose-900 border-rose-200',
-        'bg-purple-50 text-purple-900 border-purple-200'
+        'bg-blue-50/70 text-blue-950 border-blue-200',
+        'bg-emerald-50/70 text-emerald-950 border-emerald-200',
+        'bg-rose-50/70 text-rose-950 border-rose-200',
+        'bg-purple-50/70 text-purple-950 border-purple-200'
       ];
       const startingRooms = ['Triage', 'Piquage', 'Déchocage', 'Observation'];
       summaryEl.innerHTML = schedule.groups
         .map((grp, idx) => {
           const letter = ['A', 'B', 'C', 'D'][idx];
           return `
-            <div class="p-2 sm:p-2.5 rounded-xl border ${groupStyles[idx]} flex flex-col items-center justify-center text-center">
-              <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-wider">Groupe ${letter} (Éq. ${focusedTeam})</span>
-              <span class="text-[9px] sm:text-[10px] font-bold opacity-80 mt-0.5">Lundi : ${startingRooms[idx]}</span>
-              <span class="text-xs sm:text-sm font-black mt-1">${grp.length} stagiaire${grp.length > 1 ? 's' : ''}</span>
+            <div class="p-2 rounded-xl border ${groupStyles[idx]} flex flex-col items-center justify-center text-center">
+              <span class="text-[10px] font-black uppercase tracking-wider">Groupe ${letter} • Éq.${focusedTeam}</span>
+              <span class="text-[9px] font-semibold opacity-80">Lundi : ${startingRooms[idx]}</span>
+              <span class="text-xs font-black mt-0.5">${grp.length} stagiaire${grp.length > 1 ? 's' : ''}</span>
             </div>
           `;
         })
@@ -2034,6 +2154,15 @@
 
     if (!list) return;
 
+    // KPI globaux sur tout le service
+    const totalAll = state.stagiaires.length;
+    const activeAll = state.stagiaires.filter((s) => s.actif).length;
+    const inactiveAll = totalAll - activeAll;
+
+    if (totalSpan) totalSpan.textContent = totalAll;
+    if (activeSpan) activeSpan.textContent = activeAll;
+    if (inactiveSpan) inactiveSpan.textContent = inactiveAll;
+
     let displayStudents = state.stagiaires;
     if (state.adminFilterEquipe === '1') {
       displayStudents = state.stagiaires.filter((s) => s.disponibilite === 'journee' || getEffectiveStudentTeam(s, isEven) === '1');
@@ -2041,20 +2170,17 @@
       displayStudents = state.stagiaires.filter((s) => s.disponibilite === 'journee' || getEffectiveStudentTeam(s, isEven) === '2');
     }
 
-    const total = displayStudents.length;
-    const active = displayStudents.filter((s) => s.actif).length;
-    const inactive = total - active;
-
-    if (totalSpan) totalSpan.textContent = total;
-    if (activeSpan) activeSpan.textContent = active;
-    if (inactiveSpan) inactiveSpan.textContent = inactive;
+    const adminQuery = (state.adminSearchQuery || '').trim().toLowerCase();
+    if (adminQuery) {
+      displayStudents = displayStudents.filter((s) => s.nom.toLowerCase().includes(adminQuery));
+    }
 
     const sorted = [...displayStudents].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
 
     if (sorted.length === 0) {
       list.innerHTML = `
         <div class="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-          Aucun stagiaire dans cette sélection. Utilisez le formulaire ci-dessus pour en ajouter.
+          ${adminQuery ? `Aucun stagiaire ne correspond à « ${escapeHtml(state.adminSearchQuery)} ».` : 'Aucun stagiaire dans cette sélection. Utilisez le formulaire ci-dessus pour en ajouter.'}
         </div>
       `;
       return;
@@ -2068,48 +2194,46 @@
         const isFixedSlot = (s.disponibilite === 'matin' || s.disponibilite === 'apres_midi');
         const isAutoTeam = (baseTeam === 'auto' && !isJournee);
         const teamSchedule = calculateDailySchedule(state.weekOffset, isJournee ? '1' : effectiveTeam);
-        const gIdx = teamSchedule.studentGroupMap.get(s.id);
-        const currentGroupLetter = gIdx !== undefined ? ['A', 'B', 'C', 'D'][gIdx] : '?';
         const teamShiftInfo = (effectiveTeam === '2' ? teamSchedule.shifts.team2 : teamSchedule.shifts.team1);
         const dispo = s.disponibilite || 'tous';
 
         return `
-      <div class="flex flex-col gap-2.5 p-3.5 rounded-2xl border ${
-        s.actif ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-50 border-dashed border-slate-300 opacity-60'
+      <div class="flex flex-col gap-2 p-3 rounded-xl border transition ${
+        s.actif ? 'bg-white border-slate-200 shadow-2xs hover:border-slate-300' : 'bg-slate-50 border-dashed border-slate-300 opacity-65'
       }">
-        <!-- Ligne 1 : Nom complet + Statut Présence + Actions rapides -->
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0 flex-1">
-            <span class="w-8 h-8 rounded-full ${s.actif ? (isJournee ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-emerald-100 text-emerald-800') : 'bg-slate-200 text-slate-500'} font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs">
+        <!-- Ligne 1 : Nom complet + Statut + Actions rapides -->
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="w-8 h-8 rounded-lg ${s.actif ? (isJournee ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-blue-50 text-blue-800 border border-blue-200') : 'bg-slate-200 text-slate-500'} font-black flex items-center justify-center text-xs shrink-0">
               ${getInitials(s.nom)}
             </span>
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-sm font-black text-slate-900 truncate">${escapeHtml(s.nom)}</span>
-                <span class="text-[10px] font-black px-2 py-0.5 rounded-md ${
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs sm:text-sm font-black text-slate-900">${escapeHtml(s.nom)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${
                   isJournee
                     ? 'bg-amber-100 text-amber-950 border border-amber-300'
                     : effectiveTeam === '2'
-                    ? 'bg-indigo-100 text-indigo-900'
-                    : 'bg-blue-100 text-blue-900'
+                    ? 'bg-indigo-50 text-indigo-900 border border-indigo-200'
+                    : 'bg-blue-50 text-blue-900 border border-blue-200'
                 }">
-                  ${isJournee ? 'Journée continue' : `En poste : Équipe ${effectiveTeam} (${teamShiftInfo.badgeLabel})`}
+                  ${isJournee ? 'Journée continue' : `Équipe ${effectiveTeam} (${teamShiftInfo.badgeLabel})`}
                 </span>
                 ${
                   (!isJournee && (isAutoTeam || isFixedSlot))
-                    ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-cyan-100 text-cyan-900 border border-cyan-200">Auto</span>`
+                    ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-cyan-50 text-cyan-900 border border-cyan-200 uppercase">Auto</span>`
                     : ''
                 }
               </div>
-              <div class="text-[11px] ${s.actif ? (isJournee ? 'text-amber-800 font-bold' : 'text-emerald-700 font-semibold') : 'text-slate-500 font-semibold'} mt-0.5">
-                ${s.actif ? (isJournee ? '● Présent • Journée continue' : '● Présent') : '○ Absent'}
+              <div class="text-[10px] ${s.actif ? 'text-emerald-700 font-semibold' : 'text-slate-500 font-semibold'} mt-0.5">
+                ${s.actif ? '● Actif au tableau' : '○ Inactif / Suspendu'}
               </div>
             </div>
           </div>
 
-          <!-- Actions rapides : Toggle Présent & Supprimer -->
+          <!-- Actions rapides : Toggle Actif & Supprimer -->
           <div class="flex items-center gap-2 shrink-0">
-            <label class="relative inline-flex items-center cursor-pointer" title="${s.actif ? 'Marquer absent' : 'Marquer présent'}">
+            <label class="relative inline-flex items-center cursor-pointer" title="${s.actif ? 'Désactiver du tableau' : 'Réactiver au tableau'}">
               <input type="checkbox" data-admin-toggle="${s.id}" class="sr-only peer" ${s.actif ? 'checked' : ''}>
               <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
             </label>
@@ -2121,20 +2245,19 @@
           </div>
         </div>
 
-        <!-- Ligne 2 : Sélecteurs de Configuration (Équipe, Disponibilité, Salle Lundi) -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100 bg-slate-50/70 p-2.5 rounded-xl">
-          <!-- Sélecteur d'équipe -->
+        <!-- Ligne 2 : Sélecteurs de Configuration -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100 bg-slate-50/70 p-2 rounded-lg">
           <div class="flex flex-col gap-0.5">
-            <span class="text-[9px] font-black uppercase tracking-wider text-slate-500">Équipe</span>
+            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Équipe</span>
             ${
               isJournee
                 ? `
-              <select data-admin-equipe="${s.id}" disabled class="text-xs font-bold bg-slate-100 text-slate-400 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none cursor-not-allowed pointer-events-none shadow-none" title="En journée continue (transversal aux 2 équipes)">
-                <option value="transversal" selected>Transversal (Équipes 1 & 2)</option>
+              <select data-admin-equipe="${s.id}" disabled class="text-xs font-bold bg-slate-100 text-slate-400 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none cursor-not-allowed pointer-events-none shadow-none" title="En journée continue (transversal aux 2 équipes)">
+                <option value="transversal" selected>Transversal (Éq. 1 & 2)</option>
               </select>
               `
                 : `
-              <select data-admin-equipe="${s.id}" class="text-xs font-bold bg-white hover:bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer shadow-2xs" title="Équipe d'affectation">
+              <select data-admin-equipe="${s.id}" class="text-xs font-bold bg-white hover:bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer" title="Équipe d'affectation">
                 <option value="auto" ${baseTeam === 'auto' ? 'selected' : ''}>Équipe Auto</option>
                 <option value="1" ${baseTeam === '1' ? 'selected' : ''}>Équipe 1</option>
                 <option value="2" ${baseTeam === '2' ? 'selected' : ''}>Équipe 2</option>
@@ -2143,22 +2266,20 @@
             }
           </div>
 
-          <!-- Sélecteur de créneau horaire -->
           <div class="flex flex-col gap-0.5">
-            <span class="text-[9px] font-black uppercase tracking-wider text-slate-500">Créneau disponible</span>
-            <select data-admin-dispo="${s.id}" class="text-xs font-bold bg-white hover:bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer shadow-2xs" title="Disponibilité horaire">
-              <option value="tous" ${dispo === 'tous' ? 'selected' : ''}>Matin & Après-midi (Tous)</option>
+            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Créneau disponible</span>
+            <select data-admin-dispo="${s.id}" class="text-xs font-bold bg-white hover:bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer" title="Disponibilité horaire">
+              <option value="tous" ${dispo === 'tous' ? 'selected' : ''}>Matin & Après-midi</option>
               <option value="matin" ${dispo === 'matin' ? 'selected' : ''}>Matin uniquement</option>
               <option value="apres_midi" ${dispo === 'apres_midi' ? 'selected' : ''}>Après-midi uniquement</option>
               <option value="journee" ${dispo === 'journee' ? 'selected' : ''}>Journée continue</option>
             </select>
           </div>
 
-          <!-- Sélecteur de groupe / salle de départ -->
           <div class="flex flex-col gap-0.5">
-            <span class="text-[9px] font-black uppercase tracking-wider text-slate-500">Salle de départ Lundi</span>
-            <select data-admin-group="${s.id}" class="text-xs font-bold bg-white hover:bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer shadow-2xs" title="Groupe d'affectation">
-              <option value="" ${!s.groupe ? 'selected' : ''}>Équilibré</option>
+            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Secteur de départ (Lundi)</span>
+            <select data-admin-group="${s.id}" class="text-xs font-bold bg-white hover:bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer" title="Groupe d'affectation">
+              <option value="" ${!s.groupe ? 'selected' : ''}>Équilibré (Auto)</option>
               <option value="A" ${s.groupe === 'A' ? 'selected' : ''}>Groupe A • Triage</option>
               <option value="B" ${s.groupe === 'B' ? 'selected' : ''}>Groupe B • Piquage</option>
               <option value="C" ${s.groupe === 'C' ? 'selected' : ''}>Groupe C • Déchocage</option>
@@ -2166,25 +2287,6 @@
             </select>
           </div>
         </div>
-
-        <!-- Ligne 3 : Bannière informative automatique si contrainte ou Journée Continue -->
-        ${
-          (isAutoTeam || isFixedSlot || isJournee)
-            ? `
-          <div class="flex items-center gap-2 p-2 rounded-xl ${isJournee ? 'bg-amber-50/90 border-amber-300 text-amber-950' : 'bg-blue-50/90 border-blue-200 text-blue-900'} text-xs font-bold border">
-            <span class="truncate sm:whitespace-normal">
-              <strong>${isJournee ? 'Journée continue :' : 'Affectation :'}</strong> ${
-                isJournee
-                  ? `En poste toute la journée en rotation sur les 4 salles.`
-                  : isFixedSlot
-                  ? `Contrainte <strong>${dispo === 'matin' ? 'Matin uniquement' : 'Après-midi uniquement'}</strong>. Rattaché(e) à l'<strong>Équipe ${effectiveTeam}</strong> cette semaine.`
-                  : `Rattaché(e) à l'<strong>Équipe ${effectiveTeam}</strong> cette semaine.`
-              }
-            </span>
-          </div>
-          `
-            : ''
-        }
       </div>
     `;
       })
@@ -2206,11 +2308,11 @@
         if (equipeSel) {
           if (val === 'journee') {
             equipeSel.disabled = true;
-            equipeSel.className = 'text-xs font-bold bg-slate-100 text-slate-400 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none cursor-not-allowed pointer-events-none shadow-none';
-            equipeSel.innerHTML = '<option value="transversal" selected>Transversal (Équipes 1 & 2)</option>';
+            equipeSel.className = 'text-xs font-bold bg-slate-100 text-slate-400 border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none cursor-not-allowed pointer-events-none shadow-none';
+            equipeSel.innerHTML = '<option value="transversal" selected>Transversal (Éq. 1 & 2)</option>';
           } else {
             equipeSel.disabled = false;
-            equipeSel.className = 'text-xs font-bold bg-white hover:bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer shadow-2xs';
+            equipeSel.className = 'text-xs font-bold bg-white hover:bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer';
             equipeSel.innerHTML = `
               <option value="auto">Équipe Auto</option>
               <option value="1">Équipe 1</option>
@@ -2715,6 +2817,17 @@
       render();
     });
 
+    // Navigation des onglets principaux dans l'espace Admin
+    document.getElementById('admin-nav-effectifs')?.addEventListener('click', () => switchAdminSection('effectifs'));
+    document.getElementById('admin-nav-diffusion')?.addEventListener('click', () => switchAdminSection('diffusion'));
+    document.getElementById('admin-nav-parametres')?.addEventListener('click', () => switchAdminSection('parametres'));
+
+    // Recherche rapide dans l'espace Admin
+    document.getElementById('admin-search-input')?.addEventListener('input', (e) => {
+      state.adminSearchQuery = e.target.value || '';
+      renderAdminPanel();
+    });
+
     // Onglets de filtrage par équipe dans l'espace Admin
     document.getElementById('admin-tab-team-1')?.addEventListener('click', () => {
       state.adminFilterEquipe = '1';
@@ -2767,6 +2880,28 @@
 
     document.getElementById('btn-copy-wa-today')?.addEventListener('click', copyWhatsAppToday);
     document.getElementById('btn-copy-wa-week')?.addEventListener('click', copyWhatsAppWeek);
+    document.getElementById('btn-wa-preview-capture')?.addEventListener('click', () => {
+      closeModal('whatsapp-modal');
+      openCapturePreviewModal();
+    });
+
+    // Aperçu intégré du planning capturé (depuis Admin ou Modale)
+    document.getElementById('btn-admin-preview-capture')?.addEventListener('click', () => openCapturePreviewModal());
+    document.getElementById('btn-admin-preview-capture-tab')?.addEventListener('click', () => openCapturePreviewModal());
+    document.getElementById('btn-preview-week-current')?.addEventListener('click', () => {
+      state.capturePreviewOffset = 0;
+      renderCapturePreviewModal();
+    });
+    document.getElementById('btn-preview-week-next')?.addEventListener('click', () => {
+      state.capturePreviewOffset = 1;
+      renderCapturePreviewModal();
+    });
+    document.getElementById('btn-preview-trigger-bot')?.addEventListener('click', async () => {
+      closeModal('capture-preview-modal');
+      switchAdminSection('diffusion');
+      openModal('admin-modal');
+      await triggerWhatsAppBotFromAdmin();
+    });
 
     // Admin (Cadenas PIN)
 
@@ -2922,7 +3057,7 @@
     });
 
     // Fermeture automatique au clic sur l'arrière-plan (backdrop)
-    ['whatsapp-modal', 'pin-modal', 'admin-modal'].forEach((id) => {
+    ['whatsapp-modal', 'pin-modal', 'admin-modal', 'capture-preview-modal'].forEach((id) => {
       const modal = document.getElementById(id);
       if (modal) {
         modal.addEventListener('click', (e) => {
@@ -2936,6 +3071,11 @@
     // Fermeture rapide avec la touche Échap
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const previewModal = document.getElementById('capture-preview-modal');
+        if (previewModal && !previewModal.classList.contains('hidden')) {
+          closeModal('capture-preview-modal');
+          return;
+        }
         ['whatsapp-modal', 'pin-modal', 'admin-modal'].forEach((id) => closeModal(id));
       }
     });
@@ -3050,8 +3190,7 @@
           `;
         }
       } else {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.message || `Erreur HTTP ${res.status}`);
+        throw new Error('Impossible de déclencher la diffusion WhatsApp.');
       }
     } catch (err) {
       console.error('Erreur déclenchement bot:', err);

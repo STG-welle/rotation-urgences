@@ -134,44 +134,50 @@
     }
   </style>
 </head>
-<body class="min-h-full flex flex-col font-sans antialiased text-slate-800 bg-slate-100/90">
+<body class="min-h-full flex flex-col font-sans antialiased text-slate-800 bg-slate-100">
 
   <!-- ========================================================================= -->
   <!-- EN-TÊTE OFFICIEL DE SERVICE (CHUL • URGENCES PÉDIATRIQUES)                 -->
   <!-- ========================================================================= -->
-  <header class="sticky top-0 z-30 bg-white border-b border-slate-300 shadow-xs">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
+    <div class="h-1 w-full bg-gradient-to-r from-slate-900 via-blue-800 to-emerald-700"></div>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
       
       <!-- Titre & Service avec Logo CHUL -->
-      <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-white border border-slate-300 p-1 flex items-center justify-center shadow-xs shrink-0 overflow-hidden">
+      <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-xs shrink-0 overflow-hidden ring-1 ring-slate-900/5">
           <img src="logo-chul.png" alt="Logo CHUL - Centre Hospitalier Universitaire de Libreville" class="w-full h-full object-contain">
         </div>
         <div class="min-w-0 flex-1">
-          <h1 class="text-xs sm:text-base md:text-lg font-black tracking-tight text-slate-900 leading-tight">
-            <span class="hidden sm:inline">Centre Hospitalier Universitaire de Libreville (CHUL)</span>
+          <div class="flex items-center gap-2">
+            <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-800 border border-blue-200/80">
+              CHUL • Urgences Pédiatriques
+            </span>
+          </div>
+          <h1 class="text-xs sm:text-base md:text-lg font-black tracking-tight text-slate-900 leading-tight mt-0.5">
+            <span class="hidden sm:inline">Tableau de Service &amp; Roulement des Stagiaires</span>
             <span class="sm:hidden font-black">CHUL • Urgences Pédiatriques</span>
           </h1>
           <p class="text-[10px] sm:text-xs font-semibold text-slate-500 truncate mt-0.5">
-            <span class="text-blue-700 font-bold hidden sm:inline">Service des Urgences Pédiatriques • </span>
-            <span>Tableau de service & roulement</span>
+            <span class="sm:hidden text-blue-700 font-bold">Tableau de service</span>
+            <span class="hidden sm:inline">Centre Hospitalier Universitaire de Libreville</span>
           </p>
         </div>
       </div>
 
       <!-- Actions de droite : Partage WhatsApp, Admin -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <!-- Bouton WhatsApp -->
-        <button id="btn-share-whatsapp" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold border border-emerald-800 shadow-2xs transition active:scale-95 cursor-pointer" title="Partager le planning sur WhatsApp">
+        <button id="btn-share-whatsapp" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold border border-emerald-800 shadow-xs transition active:scale-95 cursor-pointer" title="Exporter et partager le planning sur WhatsApp">
           <svg class="w-3.5 h-3.5 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
           </svg>
-          <span class="hidden sm:inline">Exporter</span>
+          <span class="hidden sm:inline">Partager</span>
           <span class="sm:hidden text-[11px] font-bold">Partager</span>
         </button>
 
         <!-- Admin (Encadrement Médical) -->
-        <button id="btn-open-admin" class="flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg border border-slate-900 transition shadow-2xs cursor-pointer" title="Espace Encadrement & Administration">
+        <button id="btn-open-admin" class="flex items-center justify-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl border border-slate-900 transition shadow-xs active:scale-95 cursor-pointer" title="Espace Encadrement &amp; Administration">
           <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
           </svg>
@@ -201,18 +207,18 @@
     <div id="interactive-app-zone" class="space-y-3.5 sm:space-y-4">
 
       <!-- BANDEAU SEMAINE & RECHERCHE RAPIDE -->
-      <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-300 shadow-xs space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs space-y-3.5">
       
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <!-- Date de la semaine -->
-        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div class="p-2 sm:p-2.5 bg-slate-100 text-slate-700 rounded-lg border border-slate-200 shrink-0">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="p-2.5 bg-blue-50 text-blue-700 rounded-xl border border-blue-200/70 shrink-0">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-blue-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
             </svg>
           </div>
           <div class="min-w-0 flex-1 flex items-center flex-wrap gap-2">
-            <h2 id="week-title" class="text-xs sm:text-base font-black text-slate-900">
+            <h2 id="week-title" class="text-xs sm:text-base font-black text-slate-900 tracking-tight">
               Chargement des dates...
             </h2>
             <span id="week-badge" class="hidden sm:inline-block"></span>
@@ -220,23 +226,23 @@
         </div>
 
         <!-- Navigation de semaine en semaine (pleine largeur sur mobile) -->
-        <div class="flex items-center justify-between sm:justify-start gap-1 bg-slate-100 p-1 rounded-lg w-full sm:w-auto border border-slate-300">
-          <button id="btn-week-prev" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-md text-slate-700 hover:bg-white text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+        <div class="flex items-center justify-between sm:justify-start gap-1 bg-slate-100 p-1 rounded-xl w-full sm:w-auto border border-slate-200">
+          <button id="btn-week-prev" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-lg text-slate-700 hover:bg-white text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
             <span>‹</span> <span class="hidden sm:inline">Semaine préc.</span><span class="sm:hidden">Préc.</span>
           </button>
-          <button id="btn-week-today" class="flex-1 sm:flex-initial px-3.5 py-2 sm:py-1.5 rounded-md bg-white text-slate-900 text-xs font-black shadow-2xs transition text-center cursor-pointer border border-slate-200">
+          <button id="btn-week-today" class="flex-1 sm:flex-initial px-3.5 py-2 sm:py-1.5 rounded-lg bg-white text-slate-900 text-xs font-black shadow-2xs transition text-center cursor-pointer border border-slate-200">
             Aujourd'hui
           </button>
-          <button id="btn-week-next" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-md text-slate-700 hover:bg-white text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+          <button id="btn-week-next" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-lg text-slate-700 hover:bg-white text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
             <span class="hidden sm:inline">Semaine suiv.</span><span class="sm:hidden">Suiv.</span> <span>›</span>
           </button>
         </div>
       </div>
 
       <!-- Barre de recherche rapide de stagiaire -->
-      <div class="pt-2.5 border-t border-slate-200 flex flex-col sm:flex-row items-center gap-2">
+      <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center gap-2">
         <div class="relative w-full">
-          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
@@ -244,10 +250,10 @@
           <input 
             type="text" 
             id="student-search-input" 
-            placeholder="Rechercher par prénom ou nom (ex: Camille, Thomas...)" 
-            class="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition"
+            placeholder="Rechercher un stagiaire (prénom ou nom)..." 
+            class="w-full pl-10 pr-9 py-2.5 bg-slate-50/90 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition"
           >
-          <button id="btn-clear-search" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 hidden cursor-pointer">
+          <button id="btn-clear-search" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 hidden cursor-pointer">
             ✕
           </button>
         </div>
@@ -329,7 +335,7 @@
     <!-- ======================================================================= -->
     <div id="view-cards" class="space-y-3">
       <!-- Sélecteur de jour défilant -->
-      <div class="bg-white rounded-xl p-2.5 border border-slate-300 shadow-xs">
+      <div class="bg-white rounded-2xl p-3 border border-slate-200/90 shadow-xs">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-1 py-1 flex items-center justify-between border-b border-slate-100 mb-2">
           <span>Sélectionner le jour de service :</span>
           <span class="text-slate-400 font-semibold normal-case text-[11px] sm:hidden">Défiler ‹ ›</span>
@@ -363,7 +369,7 @@
         </span>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-300 shadow-xs overflow-hidden">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse timetable-table text-xs">
             <thead>
@@ -384,40 +390,40 @@
     </div>
 
     <!-- LÉGENDE DES COULEURS DES SALLES (NOMENCLATURE HOSPITALIÈRE OFFICIELLE) -->
-    <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-300 shadow-xs space-y-2">
+    <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs space-y-2.5">
       <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100 pb-1.5">
-        Nomenclature Hospitalière & Sectorisation des Postes d'Urgence (CHUL)
+        Nomenclature Hospitalière &amp; Sectorisation des Postes d'Urgence (CHUL)
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-2 text-xs">
-        <div class="flex items-center gap-2 p-2 rounded-lg bg-blue-50/70 border border-blue-200 text-blue-950">
+        <div class="flex items-center gap-2 p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/80 text-blue-950">
           <span class="w-2.5 h-2.5 rounded-sm bg-blue-600 shrink-0"></span>
           <div class="min-w-0">
             <div class="font-bold truncate">Secteur 01 • Triage</div>
-            <div class="text-[10px] text-blue-700 truncate">Accueil & orientation</div>
+            <div class="text-[10px] text-blue-700 truncate">Accueil &amp; orientation</div>
           </div>
         </div>
-        <div class="flex items-center gap-2 p-2 rounded-lg bg-emerald-50/70 border border-emerald-200 text-emerald-950">
+        <div class="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-emerald-950">
           <span class="w-2.5 h-2.5 rounded-sm bg-emerald-600 shrink-0"></span>
           <div class="min-w-0">
             <div class="font-bold truncate">Secteur 02 • Piquage</div>
-            <div class="text-[10px] text-emerald-700 truncate">Soins & bilans</div>
+            <div class="text-[10px] text-emerald-700 truncate">Soins &amp; bilans</div>
           </div>
         </div>
-        <div class="flex items-center gap-2 p-2 rounded-lg bg-rose-50/70 border border-rose-200 text-rose-950">
+        <div class="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50/70 border border-rose-200/80 text-rose-950">
           <span class="w-2.5 h-2.5 rounded-sm bg-rose-600 shrink-0"></span>
           <div class="min-w-0">
             <div class="font-bold truncate">Secteur 03 • Déchocage</div>
             <div class="text-[10px] text-rose-700 truncate">Urgences absolues</div>
           </div>
         </div>
-        <div class="flex items-center gap-2 p-2 rounded-lg bg-purple-50/70 border border-purple-200 text-purple-950">
+        <div class="flex items-center gap-2 p-2.5 rounded-xl bg-purple-50/70 border border-purple-200/80 text-purple-950">
           <span class="w-2.5 h-2.5 rounded-sm bg-purple-600 shrink-0"></span>
           <div class="min-w-0">
             <div class="font-bold truncate">Secteur 04 • Observation</div>
             <div class="text-[10px] text-purple-700 truncate">Surveillance</div>
           </div>
         </div>
-        <div class="col-span-2 sm:col-span-1 flex items-center justify-center sm:justify-start gap-2 p-2 rounded-lg bg-slate-100 border border-slate-200 text-slate-800">
+        <div class="col-span-2 sm:col-span-1 flex items-center justify-center sm:justify-start gap-2 p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800">
           <span class="w-2.5 h-2.5 rounded-sm bg-slate-400 shrink-0"></span>
           <div class="min-w-0">
             <div class="font-bold truncate">Week-end • R.A.S</div>
@@ -486,16 +492,16 @@
           <span class="text-xs font-bold px-3 py-1 bg-blue-700 text-white rounded-md shadow-2xs shrink-0">Copier</span>
         </button>
 
-        <a href="?mode=capture" target="_blank" class="w-full p-3 sm:p-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-300 rounded-xl text-left transition flex items-center justify-between cursor-pointer">
+        <button type="button" id="btn-wa-preview-capture" class="w-full p-3 sm:p-3.5 bg-slate-50 hover:bg-slate-100/90 border border-slate-300 rounded-xl text-left transition flex items-center justify-between cursor-pointer">
           <div class="pr-2">
             <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-              <span>Aperçu Bot Capture (Équipes 1 & 2)</span>
-              <span class="text-[9px] bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded font-bold uppercase">Image HD</span>
+              <span>Voir l'aspect du planning (Équipes 1 &amp; 2)</span>
+              <span class="text-[9px] bg-blue-100 text-blue-800 px-1.5 py-0.2 rounded font-bold uppercase">Aperçu HD</span>
             </div>
-            <div class="text-[11px] text-slate-600 mt-0.5">Aperçu de la capture envoyée le dimanche</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Visualiser directement la fiche capturée pour WhatsApp</div>
           </div>
-          <span class="text-xs font-bold px-3 py-1 bg-slate-900 text-white rounded-md shadow-2xs shrink-0">Ouvrir</span>
-        </a>
+          <span class="text-xs font-bold px-3 py-1 bg-slate-900 text-white rounded-md shadow-2xs shrink-0">Voir</span>
+        </button>
       </div>
 
       <div class="pt-2 border-t border-slate-200 text-center">
@@ -548,328 +554,515 @@
   <!-- ========================================================================= -->
   <!-- MODALE : PANEL ADMIN (GESTION ADMINISTRATIVE DU SERVICE)                  -->
   <!-- ========================================================================= -->
-  <div id="admin-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs hidden">
-    <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-300 flex flex-col overflow-hidden">
+  <div id="admin-modal" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/65 backdrop-blur-xs hidden">
+    <div class="bg-white w-full max-w-5xl max-h-[94vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
       
-      <div class="p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 pr-2">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <!-- En-tête Institutionnel Admin -->
+      <div class="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-200 bg-gradient-to-r from-slate-900 via-slate-900 to-blue-950 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3 min-w-0 pr-2">
+          <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 text-amber-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
             </svg>
           </div>
           <div class="min-w-0">
-            <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">Portail Administratif • Encadrement</h3>
-            <p class="text-[11px] sm:text-xs text-slate-500 truncate">Gestion des effectifs, présences quotidiennes et affectations.</p>
+            <h3 class="text-sm sm:text-base font-black tracking-tight truncate">
+              <span class="sm:hidden">Administration • CHUL</span>
+              <span class="hidden sm:inline">Espace Administration • CHUL Urgences Pédiatriques</span>
+            </h3>
+            <p class="text-[11px] sm:text-xs text-slate-300 truncate">
+              <span class="sm:hidden">Effectifs, aperçu et paramètres</span>
+              <span class="hidden sm:inline">Gestion structurée des stagiaires, capacités des salles et diffusion du planning.</span>
+            </p>
           </div>
         </div>
-        <button data-close-modal="admin-modal" class="text-slate-400 hover:text-slate-700 p-2 rounded-lg cursor-pointer shrink-0">
+        <button data-close-modal="admin-modal" class="text-slate-300 hover:text-white hover:bg-white/10 p-2 rounded-lg cursor-pointer shrink-0 transition" title="Fermer">
           ✕
         </button>
       </div>
 
-      <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
-        <!-- Ajout rapide -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">
-            Enregistrer un nouveau stagiaire
-          </h4>
-          <form id="admin-add-form" class="space-y-3">
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input 
-                type="text" 
-                id="admin-new-name-input" 
-                placeholder="Nom et Prénom du stagiaire (ex: Paul OBAME)" 
-                class="flex-1 bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-2xs" 
-                required
-              >
-              <button type="submit" class="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg transition shrink-0 shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                Enregistrer
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="flex flex-col gap-1">
-                <label for="admin-new-equipe-select" class="text-[10px] font-bold uppercase text-slate-500">Équipe de rattachement</label>
-                <select 
-                  id="admin-new-equipe-select" 
-                  class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer shadow-2xs"
-                  title="Équipe d'affectation"
-                >
-                  <option value="auto" selected>Équipe Auto (Équilibrée)</option>
-                  <option value="1">Équipe 1</option>
-                  <option value="2">Équipe 2</option>
-                </select>
-              </div>
-
-              <div class="flex flex-col gap-1">
-                <label for="admin-new-dispo-select" class="text-[10px] font-bold uppercase text-slate-500">Disponibilité horaire</label>
-                <select 
-                  id="admin-new-dispo-select" 
-                  class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer shadow-2xs"
-                  title="Disponibilité horaire"
-                >
-                  <option value="tous" selected>Matin & Après-midi (Tous)</option>
-                  <option value="matin">Matin uniquement</option>
-                  <option value="apres_midi">Après-midi uniquement</option>
-                  <option value="journee">Journée continue</option>
-                </select>
-              </div>
-
-              <div class="flex flex-col gap-1">
-                <label for="admin-new-group-select" class="text-[10px] font-bold uppercase text-slate-500">Secteur de départ (Lundi)</label>
-                <select 
-                  id="admin-new-group-select" 
-                  class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer shadow-2xs"
-                  title="Groupe d'affectation"
-                >
-                  <option value="" selected>Répartition automatique</option>
-                  <option value="A">Groupe A • Triage</option>
-                  <option value="B">Groupe B • Piquage</option>
-                  <option value="C">Groupe C • Déchocage</option>
-                  <option value="D">Groupe D • Observation</option>
-                </select>
-              </div>
-            </div>
-          </form>
-        </div>
-
-        <!-- Liste des présences & Choix des groupes -->
-        <div>
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">
-              Effectif des Stagiaires (<span id="admin-count-total">0</span>)
-            </h4>
-            <div class="flex items-center gap-1.5 text-[11px] font-semibold">
-              <span class="text-emerald-700 font-bold"><span id="admin-count-active">0</span> actifs</span> • 
-              <span class="text-slate-500"><span id="admin-count-inactive">0</span> absents</span>
-            </div>
-          </div>
-
-          <!-- Onglets de filtrage par équipe dans l'admin -->
-          <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-lg border border-slate-200 mb-2.5">
-            <button type="button" id="admin-tab-team-1" class="flex-1 py-1.5 px-2 rounded-md text-xs font-bold transition bg-white text-blue-900 shadow-2xs border border-slate-200 cursor-pointer">
-              Équipe 1 (<span id="admin-tab-team-1-count">0</span>)
-            </button>
-            <button type="button" id="admin-tab-team-2" class="flex-1 py-1.5 px-2 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer">
-              Équipe 2 (<span id="admin-tab-team-2-count">0</span>)
-            </button>
-            <button type="button" id="admin-tab-all" class="flex-1 py-1.5 px-2 rounded-md text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer">
-              Tous (<span id="admin-tab-all-count">0</span>)
-            </button>
-          </div>
-
-          <!-- Résumé de répartition des 4 groupes -->
-          <div id="admin-groups-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-2.5">
-            <!-- Rempli par app.js : badges Groupe A, B, C, D -->
-          </div>
-
-          <div id="admin-stagiaires-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
-            <!-- Rempli par app.js -->
-          </div>
-        </div>
-
-        <!-- Date de référence -->
-        <div class="border-t border-slate-200 pt-4">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-            Date de référence du stage (Premier Lundi)
-          </h4>
-          <p class="text-xs text-slate-500 mb-2">Synchronise le calcul calendaire et l'alternance hebdomadaire des créneaux.</p>
-          <div class="flex items-center gap-2 max-w-sm">
-            <input type="date" id="admin-start-date-input" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 flex-1">
-            <button id="admin-save-start-date" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition cursor-pointer">
-              Enregistrer
-            </button>
-          </div>
-        </div>
-
-        <!-- Capacités Maximales des Salles (Disponibilités) -->
-        <div class="border-t border-slate-200 pt-4">
-          <div class="flex items-center justify-between mb-1">
-            <h4 class="text-xs font-black uppercase tracking-wider text-slate-800">
-              Capacités Maximales des Salles (Disponibilité)
-            </h4>
-            <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-              Paramètres du service
-            </span>
-          </div>
-          <p class="text-xs text-slate-500 mb-3">
-            Définissez le nombre maximum de stagiaires autorisés simultanément par secteur. Les rotations s'ajustent automatiquement pour respecter ces plafonds sans jamais surcharger une salle.
-          </p>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
-            <!-- Triage -->
-            <div class="p-2.5 rounded-xl border border-blue-200 bg-blue-50/60 flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-1 mb-1.5">
-                <span class="text-xs font-black text-blue-950 flex items-center gap-1">
-                  <span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span> Triage
-                </span>
-                <span class="text-[9px] font-bold text-blue-700 bg-white px-1.5 py-0.2 rounded border border-blue-200">Sec. 01</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <input type="number" id="admin-cap-triage" min="1" max="25" value="2" class="w-full bg-white border border-blue-300 rounded-lg px-2.5 py-1.5 text-xs font-black text-blue-950 text-center focus:ring-2 focus:ring-blue-600 focus:outline-none">
-                <span class="text-[10px] font-bold text-blue-900 shrink-0">max</span>
-              </div>
-            </div>
-
-            <!-- Piquage -->
-            <div class="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-1 mb-1.5">
-                <span class="text-xs font-black text-emerald-950 flex items-center gap-1">
-                  <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span> Piquage
-                </span>
-                <span class="text-[9px] font-bold text-emerald-700 bg-white px-1.5 py-0.2 rounded border border-emerald-200">Sec. 02</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <input type="number" id="admin-cap-piquage" min="1" max="25" value="3" class="w-full bg-white border border-emerald-300 rounded-lg px-2.5 py-1.5 text-xs font-black text-emerald-950 text-center focus:ring-2 focus:ring-emerald-600 focus:outline-none">
-                <span class="text-[10px] font-bold text-emerald-900 shrink-0">max</span>
-              </div>
-            </div>
-
-            <!-- Déchocage -->
-            <div class="p-2.5 rounded-xl border border-rose-200 bg-rose-50/60 flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-1 mb-1.5">
-                <span class="text-xs font-black text-rose-950 flex items-center gap-1">
-                  <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span> Déchocage
-                </span>
-                <span class="text-[9px] font-bold text-rose-700 bg-white px-1.5 py-0.2 rounded border border-rose-200">Sec. 03</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <input type="number" id="admin-cap-dechoc" min="1" max="25" value="4" class="w-full bg-white border border-rose-300 rounded-lg px-2.5 py-1.5 text-xs font-black text-rose-950 text-center focus:ring-2 focus:ring-rose-600 focus:outline-none">
-                <span class="text-[10px] font-bold text-rose-900 shrink-0">max</span>
-              </div>
-            </div>
-
-            <!-- Observation -->
-            <div class="p-2.5 rounded-xl border border-purple-200 bg-purple-50/60 flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-1 mb-1.5">
-                <span class="text-xs font-black text-purple-950 flex items-center gap-1">
-                  <span class="w-2 h-2 rounded-full bg-purple-600 shrink-0"></span> Observation
-                </span>
-                <span class="text-[9px] font-bold text-purple-700 bg-white px-1.5 py-0.2 rounded border border-purple-200">Sec. 04</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <input type="number" id="admin-cap-observation" min="1" max="25" value="4" class="w-full bg-white border border-purple-300 rounded-lg px-2.5 py-1.5 text-xs font-black text-purple-950 text-center focus:ring-2 focus:ring-purple-600 focus:outline-none">
-                <span class="text-[10px] font-bold text-purple-900 shrink-0">max</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between gap-2">
-            <span id="admin-caps-feedback" class="text-[11px] font-semibold text-slate-500"></span>
-            <button type="button" id="admin-save-capacities" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg transition cursor-pointer flex items-center gap-1.5 shadow-2xs">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-              </svg>
-              <span>Enregistrer les capacités</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Diffusion manuelle immédiate sur WhatsApp via Bot Capture -->
-        <div class="border-t border-slate-200 pt-4 bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 space-y-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-lg bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-xs">
-              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-              </svg>
-            </div>
-            <div>
-              <h4 class="text-xs font-black uppercase tracking-wider text-emerald-950">
-                Diffusion WhatsApp Immédiate (Bot Capture HD)
-              </h4>
-              <p class="text-[11px] text-emerald-800 font-medium">
-                En cas de modification en cours de semaine, cliquez pour regénérer la capture d'écran des 2 équipes et l'envoyer immédiatement dans le groupe.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <button 
-              type="button" 
-              id="btn-admin-trigger-bot" 
-              class="flex-1 py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
-            >
-              <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-              </svg>
-              <span>Diffuser le planning sur WhatsApp maintenant</span>
-            </button>
-          </div>
-
-          <!-- Configuration du token GitHub (mémorisé dans le navigateur) -->
-          <div id="admin-github-token-setup" class="hidden pt-2 border-t border-emerald-200/60 space-y-2">
-            <label for="admin-github-token-input" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-950">
-              Clé d'autorisation GitHub (Personal Access Token avec droit repo) :
-            </label>
-            <div class="flex gap-2">
-              <input 
-                type="password" 
-                id="admin-github-token-input" 
-                placeholder="ghp_..." 
-                class="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-600"
-              >
-              <button 
-                type="button" 
-                id="btn-admin-save-github-token" 
-                class="px-3.5 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-bold hover:bg-slate-800 transition cursor-pointer shrink-0"
-              >
-                Enregistrer
-              </button>
-            </div>
-            <p class="text-[10px] text-slate-500">Mémorisée uniquement sur cet appareil pour autoriser le déclenchement en 1 clic.</p>
-          </div>
-
-          <div class="flex items-center justify-between text-[10px] text-emerald-800 px-1">
-            <button type="button" id="btn-toggle-github-token" class="underline hover:text-emerald-950 cursor-pointer">
-              Paramètres de la clé GitHub
-            </button>
-            <span id="admin-token-status-indicator" class="font-bold"></span>
-          </div>
-
-          <!-- Zone de statut en direct -->
-          <div id="admin-bot-status" class="hidden text-xs font-semibold p-3 rounded-lg border transition-all"></div>
-        </div>
-
-        <!-- Outil de test & simulation du changement de jour -->
-        <div class="border-t border-slate-200 pt-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-            Simulation calendaire (Contrôle des rotations)
-          </h4>
-          <p class="text-[11px] text-slate-500 mb-2.5">
-            Permet de vérifier la bonne rotation des postes pour les jours à venir :
-          </p>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" id="btn-sim-today" class="px-3 py-1.5 bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 rounded-lg text-xs font-bold transition cursor-pointer">
-              Date réelle (Aujourd'hui)
-            </button>
-            <button type="button" id="btn-sim-tomorrow" class="px-3 py-1.5 bg-blue-50 border border-blue-300 text-blue-900 hover:bg-blue-100 rounded-lg text-xs font-bold transition cursor-pointer">
-              Simuler J+1
-            </button>
-            <button type="button" id="btn-sim-dayafter" class="px-3 py-1.5 bg-indigo-50 border border-indigo-300 text-indigo-900 hover:bg-indigo-100 rounded-lg text-xs font-bold transition cursor-pointer">
-              Simuler J+2
-            </button>
-          </div>
+      <!-- Barre d'Onglets de Navigation Admin -->
+      <div class="px-3 sm:px-6 pt-2.5 pb-2.5 bg-slate-50 border-b border-slate-200 shrink-0">
+        <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-200/80 rounded-xl border border-slate-300/70">
+          <button type="button" id="admin-nav-effectifs" class="py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-black transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-xs cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-blue-700 shrink-0 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Effectifs &amp; Équipes</span>
+          </button>
+          <button type="button" id="admin-nav-diffusion" class="py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-emerald-700 shrink-0 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span>Aperçu &amp; Diffusion</span>
+          </button>
+          <button type="button" id="admin-nav-parametres" class="py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-slate-700 shrink-0 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            <span>Salles &amp; Paramètres</span>
+          </button>
         </div>
       </div>
 
-      <div class="p-3 border-t border-slate-200 bg-white flex justify-end shrink-0">
-        <button data-close-modal="admin-modal" class="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition cursor-pointer">
-          Fermer
-        </button>
+      <!-- Corps Scrollable des Onglets -->
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-50/40">
+
+        <!-- =============================================================== -->
+        <!-- ONGLET 1 : EFFECTIFS & AFFECTATIONS                             -->
+        <!-- =============================================================== -->
+        <div id="admin-panel-effectifs" class="space-y-4">
+          <!-- En-tête KPI + Bouton Ajouter -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-5 rounded-full bg-blue-700"></span>
+                <h4 class="text-xs font-black uppercase tracking-wider text-slate-800">
+                  Nouveau stagiaire
+                </h4>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] font-bold">
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                  Total : <span id="admin-count-total" class="font-black text-slate-900">0</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  Actifs : <span id="admin-count-active" class="font-black">0</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                  Inactifs : <span id="admin-count-inactive" class="font-black">0</span>
+                </span>
+              </div>
+            </div>
+
+            <form id="admin-add-form" class="space-y-3">
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input 
+                  type="text" 
+                  id="admin-new-name-input" 
+                  placeholder="Nom et Prénom du stagiaire (ex: Paul OBAME)" 
+                  class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition" 
+                  required
+                >
+                <button type="submit" class="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl transition shrink-0 shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                  Ajouter au tableau
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="flex flex-col gap-1">
+                  <label for="admin-new-equipe-select" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Équipe de rattachement</label>
+                  <select 
+                    id="admin-new-equipe-select" 
+                    class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
+                    title="Équipe d'affectation"
+                  >
+                    <option value="auto" selected>Équipe Auto (Équilibrée)</option>
+                    <option value="1">Équipe 1</option>
+                    <option value="2">Équipe 2</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <label for="admin-new-dispo-select" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Disponibilité horaire</label>
+                  <select 
+                    id="admin-new-dispo-select" 
+                    class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
+                    title="Disponibilité horaire"
+                  >
+                    <option value="tous" selected>Matin &amp; Après-midi (Tous)</option>
+                    <option value="matin">Matin uniquement</option>
+                    <option value="apres_midi">Après-midi uniquement</option>
+                    <option value="journee">Journée continue</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <label for="admin-new-group-select" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Secteur de départ (Lundi)</label>
+                  <select 
+                    id="admin-new-group-select" 
+                    class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
+                    title="Groupe d'affectation"
+                  >
+                    <option value="" selected>Répartition automatique</option>
+                    <option value="A">Groupe A • Triage</option>
+                    <option value="B">Groupe B • Piquage</option>
+                    <option value="C">Groupe C • Déchocage</option>
+                    <option value="D">Groupe D • Observation</option>
+                  </select>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Gestion de la liste des stagiaires -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-5 rounded-full bg-slate-900"></span>
+                <h4 class="text-xs font-black uppercase tracking-wider text-slate-800">
+                  Gestion des Affectations
+                </h4>
+              </div>
+
+              <!-- Recherche rapide dans l'admin -->
+              <div class="relative w-full sm:w-64">
+                <input
+                  type="text"
+                  id="admin-search-input"
+                  placeholder="Filtrer par nom..."
+                  class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white"
+                >
+                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              </div>
+            </div>
+
+            <!-- Onglets de filtrage par équipe -->
+            <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+              <button type="button" id="admin-tab-team-1" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition bg-white text-blue-900 shadow-2xs border border-slate-200 cursor-pointer">
+                Équipe 1 (<span id="admin-tab-team-1-count">0</span>)
+              </button>
+              <button type="button" id="admin-tab-team-2" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                Équipe 2 (<span id="admin-tab-team-2-count">0</span>)
+              </button>
+              <button type="button" id="admin-tab-all" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                Tous (<span id="admin-tab-all-count">0</span>)
+              </button>
+            </div>
+
+            <!-- Résumé de répartition des 4 groupes -->
+            <div id="admin-groups-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <!-- Rempli par app.js : badges Groupe A, B, C, D -->
+            </div>
+
+            <!-- Liste confortable des stagiaires -->
+            <div id="admin-stagiaires-list" class="space-y-2">
+              <!-- Rempli par app.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- ONGLET 2 : APERÇU DU PLANNING & DIFFUSION WHATSAPP              -->
+        <!-- =============================================================== -->
+        <div id="admin-panel-diffusion" class="hidden space-y-4">
+          <!-- Carte Aperçu Visuel (remplace le lien séparé) -->
+          <div class="bg-white border border-blue-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </div>
+              <div class="flex-1">
+                <h4 class="text-xs sm:text-sm font-black text-slate-900">
+                  Contrôle Visuel Avant Diffusion
+                </h4>
+                <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                  Affichez immédiatement la maquette exacte des deux équipes telle que le robot la photographiera et l'enverra dans le groupe WhatsApp, sans avoir besoin d'ouvrir un lien séparé.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="btn-admin-preview-capture-tab"
+              class="w-full py-3 px-4 bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+              <span>Voir l'aspect exact du planning (Aperçu Capture HD)</span>
+            </button>
+          </div>
+
+          <!-- Diffusion manuelle immédiate sur WhatsApp via Bot Capture -->
+          <div class="bg-emerald-50/70 p-4 sm:p-5 rounded-2xl border border-emerald-200 space-y-3.5 shadow-2xs">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+              </div>
+              <div>
+                <h4 class="text-xs sm:text-sm font-black text-emerald-950">
+                  Diffusion WhatsApp Immédiate (Bot Capture HD)
+                </h4>
+                <p class="text-xs text-emerald-900/80 mt-0.5 leading-relaxed">
+                  L'envoi automatique s'effectue chaque <strong>dimanche à 19h00</strong>. Utilisez ce bouton si vous venez d'apporter une modification et souhaitez diffuser le nouveau planning immédiatement.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <button 
+                type="button" 
+                id="btn-admin-trigger-bot" 
+                class="flex-1 py-3 px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+              >
+                <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>Diffuser le planning sur WhatsApp maintenant</span>
+              </button>
+            </div>
+
+            <!-- Configuration du token GitHub (mémorisé dans le navigateur) -->
+            <div id="admin-github-token-setup" class="hidden pt-3 border-t border-emerald-200/70 space-y-2">
+              <label for="admin-github-token-input" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-950">
+                Clé d'autorisation GitHub (Personal Access Token avec droit repo) :
+              </label>
+              <div class="flex gap-2">
+                <input 
+                  type="password" 
+                  id="admin-github-token-input" 
+                  placeholder="ghp_..." 
+                  class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                >
+                <button 
+                  type="button" 
+                  id="btn-admin-save-github-token" 
+                  class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition cursor-pointer shrink-0"
+                >
+                  Enregistrer
+                </button>
+              </div>
+              <p class="text-[10px] text-slate-600">Mémorisée uniquement sur cet appareil pour autoriser le déclenchement en 1 clic.</p>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-emerald-900 px-1 pt-1">
+              <button type="button" id="btn-toggle-github-token" class="underline font-semibold hover:text-emerald-950 cursor-pointer">
+                Paramètres de la clé GitHub
+              </button>
+              <span id="admin-token-status-indicator" class="font-bold"></span>
+            </div>
+
+            <!-- Zone de statut en direct -->
+            <div id="admin-bot-status" class="hidden text-xs font-semibold p-3 rounded-xl border transition-all"></div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- ONGLET 3 : CAPACITÉS DES SALLES & PARAMÈTRES                    -->
+        <!-- =============================================================== -->
+        <div id="admin-panel-parametres" class="hidden space-y-4">
+          <!-- Capacités Maximales des Salles -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-5 rounded-full bg-blue-700"></span>
+                <h4 class="text-xs font-black uppercase tracking-wider text-slate-800">
+                  Capacités Maximales des Salles
+                </h4>
+              </div>
+              <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+                Plafonds par secteur
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Définissez le nombre maximum de stagiaires autorisés simultanément par secteur. Les rotations s'ajustent automatiquement pour respecter ces plafonds.
+            </p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <!-- Triage -->
+              <div class="p-3 rounded-xl border border-blue-200 bg-blue-50/50 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1 mb-2">
+                  <span class="text-xs font-black text-blue-950 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span> Triage
+                  </span>
+                  <span class="text-[9px] font-bold text-blue-700 bg-white px-1.5 py-0.5 rounded border border-blue-200">Sec. 01</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="admin-cap-triage" min="1" max="25" value="2" class="w-full bg-white border border-blue-300 rounded-lg px-2.5 py-1.5 text-xs font-black text-blue-950 text-center focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                  <span class="text-[10px] font-bold text-blue-900 shrink-0">max</span>
+                </div>
+              </div>
+
+              <!-- Piquage -->
+              <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/50 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1 mb-2">
+                  <span class="text-xs font-black text-emerald-950 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span> Piquage
+                  </span>
+                  <span class="text-[9px] font-bold text-emerald-700 bg-white px-1.5 py-0.5 rounded border border-emerald-200">Sec. 02</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="admin-cap-piquage" min="1" max="25" value="3" class="w-full bg-white border border-emerald-300 rounded-lg px-2.5 py-1.5 text-xs font-black text-emerald-950 text-center focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                  <span class="text-[10px] font-bold text-emerald-900 shrink-0">max</span>
+                </div>
+              </div>
+
+              <!-- Déchocage -->
+              <div class="p-3 rounded-xl border border-rose-200 bg-rose-50/50 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1 mb-2">
+                  <span class="text-xs font-black text-rose-950 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span> Déchocage
+                  </span>
+                  <span class="text-[9px] font-bold text-rose-700 bg-white px-1.5 py-0.5 rounded border border-rose-200">Sec. 03</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="admin-cap-dechoc" min="1" max="25" value="4" class="w-full bg-white border border-rose-300 rounded-lg px-2.5 py-1.5 text-xs font-black text-rose-950 text-center focus:ring-2 focus:ring-rose-600 focus:outline-none">
+                  <span class="text-[10px] font-bold text-rose-900 shrink-0">max</span>
+                </div>
+              </div>
+
+              <!-- Observation -->
+              <div class="p-3 rounded-xl border border-purple-200 bg-purple-50/50 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1 mb-2">
+                  <span class="text-xs font-black text-purple-950 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-purple-600 shrink-0"></span> Observation
+                  </span>
+                  <span class="text-[9px] font-bold text-purple-700 bg-white px-1.5 py-0.5 rounded border border-purple-200">Sec. 04</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="admin-cap-observation" min="1" max="25" value="4" class="w-full bg-white border border-purple-300 rounded-lg px-2.5 py-1.5 text-xs font-black text-purple-950 text-center focus:ring-2 focus:ring-purple-600 focus:outline-none">
+                  <span class="text-[10px] font-bold text-purple-900 shrink-0">max</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span id="admin-caps-feedback" class="text-[11px] font-semibold text-slate-500"></span>
+              <button type="button" id="admin-save-capacities" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-xs">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>Enregistrer les capacités</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Date de référence -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-slate-800"></span>
+              <h4 class="text-xs font-black uppercase tracking-wider text-slate-800">
+                Date de référence du stage (Premier Lundi)
+              </h4>
+            </div>
+            <p class="text-xs text-slate-500">Synchronise le calcul calendaire et l'alternance hebdomadaire des créneaux Matin / Après-midi.</p>
+            <div class="flex items-center gap-2 max-w-sm">
+              <input type="date" id="admin-start-date-input" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600 flex-1">
+              <button id="admin-save-start-date" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+                Enregistrer
+              </button>
+            </div>
+          </div>
+
+          <!-- Outil de simulation calendaire -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-indigo-600"></span>
+              <h4 class="text-xs font-black uppercase tracking-wider text-slate-800">
+                Simulation calendaire (Contrôle des rotations)
+              </h4>
+            </div>
+            <p class="text-xs text-slate-500">
+              Permet de vérifier la bonne rotation des postes pour les jours à venir directement sur le tableau principal :
+            </p>
+            <div class="flex items-center gap-2 flex-wrap pt-1">
+              <button type="button" id="btn-sim-today" class="px-3.5 py-2 bg-slate-100 border border-slate-300 text-slate-800 hover:bg-slate-200 rounded-xl text-xs font-bold transition cursor-pointer">
+                Date réelle (Aujourd'hui)
+              </button>
+              <button type="button" id="btn-sim-tomorrow" class="px-3.5 py-2 bg-blue-50 border border-blue-300 text-blue-900 hover:bg-blue-100 rounded-xl text-xs font-bold transition cursor-pointer">
+                Simuler J+1
+              </button>
+              <button type="button" id="btn-sim-dayafter" class="px-3.5 py-2 bg-indigo-50 border border-indigo-300 text-indigo-900 hover:bg-indigo-100 rounded-xl text-xs font-bold transition cursor-pointer">
+                Simuler J+2
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pied de Modale Fixe avec Raccourci Direct "Voir l'aspect du planning" -->
+      <div class="px-4 py-3 sm:px-6 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
+        <span class="text-[11px] text-slate-500 font-medium hidden sm:inline">
+          Synchronisé en temps réel avec la base du service CHUL
+        </span>
+        <div class="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            id="btn-admin-preview-capture"
+            class="flex-1 sm:flex-initial px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99]"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+            <span>Voir l'aspect du planning</span>
+          </button>
+          <button data-close-modal="admin-modal" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer">
+            Fermer
+          </button>
+        </div>
       </div>
 
     </div>
   </div>
 
+  <!-- ========================================================================= -->
+  <!-- MODALE : APERÇU INTÉGRÉ DU PLANNING CAPTURE HD (WYSIWYG BOT WHATSAPP)     -->
+  <!-- ========================================================================= -->
+  <div id="capture-preview-modal" class="fixed inset-0 z-[60] flex flex-col bg-slate-950/85 backdrop-blur-sm hidden">
+    <!-- Barre d'outils de l'aperçu -->
+    <div class="bg-slate-900 border-b border-slate-700/80 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 text-white">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/40 text-blue-300 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-black tracking-tight flex items-center gap-2 flex-wrap">
+            <span>Aperçu Exact de l'Image WhatsApp</span>
+            <span id="capture-preview-week-label" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600 text-white">
+              Semaine en cours
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">
+            Rendu identique à 100% à la capture envoyée par le bot dans le groupe WhatsApp.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Choix de la semaine aperçue -->
+        <div class="inline-flex p-0.5 bg-slate-800 rounded-lg border border-slate-700">
+          <button type="button" id="btn-preview-week-current" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-slate-900 transition cursor-pointer">
+            Semaine actuelle
+          </button>
+          <button type="button" id="btn-preview-week-next" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white transition cursor-pointer">
+            Semaine prochaine (Dim. 19h)
+          </button>
+        </div>
+
+        <button type="button" id="btn-preview-trigger-bot" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+          </svg>
+          <span class="hidden sm:inline">Diffuser maintenant</span>
+          <span class="sm:hidden">Diffuser</span>
+        </button>
+
+        <button type="button" data-close-modal="capture-preview-modal" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold rounded-lg transition cursor-pointer">
+          Fermer l'aperçu
+        </button>
+      </div>
+    </div>
+
+    <!-- Zone de rendu fidèle à 1240px (scrollable sur petits écrans) -->
+    <div class="flex-1 overflow-auto p-3 sm:p-6">
+      <div id="capture-preview-content" class="min-w-[1140px] max-w-[1260px] mx-auto">
+        <!-- Injecté dynamiquement par buildPlanningCaptureHtml() -->
+      </div>
+    </div>
+  </div>
+
   <!-- TOASTS DE NOTIFICATION -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
   <!-- Scripts avec versionnage anti-cache forcé -->
-  <script src="config.js?v=20261122_0930"></script>
-  <script src="app.js?v=20261122_0930"></script>
+  <script src="config.js?v=20261202_1530"></script>
+  <script src="app.js?v=20261202_1530"></script>
 </body>
 </html>
