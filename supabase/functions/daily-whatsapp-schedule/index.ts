@@ -454,21 +454,20 @@ serve(async (req: Request) => {
     const formattedDateFr = `${dayName} ${dayNumber} ${monthName} ${year}`;
 
     // ==========================================================================
-    // RÈGLE STRICTE DEMANDÉE : BRIEFING DU MATIN UNIQUEMENT MARDI ET JEUDI
+    // BRIEFINGS AUTOMATIQUES DÉSACTIVÉS (MARDI & JEUDI SUPPRIMÉS)
     // ==========================================================================
-    // Les autres jours (Lundi, Mercredi, Vendredi, Samedi, Dimanche), pas d'envoi automatique
-    // afin de ne pas rendre inutile l'emploi du temps hebdomadaire envoyé le dimanche.
-    const isBriefingDay = dayIndex === 1 || dayIndex === 3; // 1 = Mardi, 3 = Jeudi
-    if (!isBriefingDay && !bodyParams.force && !bodyParams.previewOnly) {
-      console.log(`[BRIEFING IGNORÉ] Aujourd'hui c'est ${dayName}. Les briefings automatiques sont programmés uniquement le Mardi et le Jeudi.`);
+    // Conformément à la demande, les briefings automatiques du matin (mardi/jeudi)
+    // ont été retirés afin de ne conserver que le planning hebdomadaire du dimanche.
+    if (!bodyParams.force && !bodyParams.previewOnly) {
+      console.log(`[BRIEFING DÉSACTIVÉ] Les briefings automatiques (mardi/jeudi) ont été retirés.`);
       return new Response(
         JSON.stringify({
           success: true,
           skipped: true,
-          reason: "only_tuesday_and_thursday",
+          reason: "briefings_disabled",
           dayName,
           date: formattedDateFr,
-          message: `Le briefing matinal est programmé uniquement le Mardi et le Jeudi. Aujourd'hui (${dayName}), les stagiaires se réfèrent à l'emploi du temps de la semaine.`
+          message: "Les briefings matinaux automatiques (mardi et jeudi) ont été supprimés."
         }, null, 2),
         {
           headers: {

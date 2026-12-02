@@ -22,6 +22,9 @@ begin
   if exists (select 1 from cron.job where jobname = 'envoi-planning-quotidien-whatsapp') then
     perform cron.unschedule('envoi-planning-quotidien-whatsapp');
   end if;
+  if exists (select 1 from cron.job where jobname = 'briefing-matin-mardi-jeudi') then
+    perform cron.unschedule('briefing-matin-mardi-jeudi');
+  end if;
   if exists (select 1 from cron.job where jobname = 'declencheur-hebdo-planning-whatsapp') then
     perform cron.unschedule('declencheur-hebdo-planning-whatsapp');
   end if;
@@ -47,23 +50,7 @@ select cron.schedule(
   $$
 );
 
--- 4. Programmer le Petit Briefing du Jour : Mardi et Jeudi à 04h10 UTC = 05h10 Libreville
--- Syntaxe cron : minute(10) heure(4) jour(*) mois(*) jour_semaine(2,4 = Mardi et Jeudi)
-select cron.schedule(
-  'briefing-matin-mardi-jeudi',
-  '10 4 * * 2,4',
-  $$
-  select net.http_post(
-    url := 'https://ezpbmutbkuoudmyyozlr.supabase.co/functions/v1/daily-whatsapp-schedule',
-    headers := jsonb_build_object(
-      'Content-Type', 'application/json'
-    ),
-    body := '{"source": "pg_cron_briefing_tue_thu"}'::jsonb
-  ) as request_id;
-  $$
-);
-
--- 5. Vérifier que les tâches sont bien programmées et actives
+-- 4. Vérifier que la tâche hebdomadaire est bien programmée et active
 select jobid, jobname, schedule, active, command 
 from cron.job;
 
