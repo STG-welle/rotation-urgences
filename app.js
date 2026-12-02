@@ -1126,8 +1126,8 @@
         ? 'bg-gradient-to-r from-slate-50 via-amber-50/50 to-white border-b border-slate-200'
         : 'bg-gradient-to-r from-slate-50 via-indigo-50/50 to-white border-b border-slate-200';
       const teamBadgeClass = isMorning
-        ? 'bg-slate-900 text-white'
-        : 'bg-indigo-950 text-white';
+        ? 'bg-blue-700 text-white'
+        : 'bg-indigo-700 text-white';
       const badgeClass = isMorning
         ? 'bg-amber-100/90 text-amber-950 border-amber-300'
         : 'bg-indigo-100/90 text-indigo-950 border-indigo-300';
@@ -1242,10 +1242,7 @@
         rowsHtml += `
           <tr class="border-b last:border-b-0 border-slate-200">
             <td class="px-3.5 py-3 border-r border-slate-300 ${rc.rowTint} ${rc.border} align-middle">
-              <div class="flex items-center justify-between gap-1.5 mb-1">
-                <span class="text-[10px] font-black uppercase tracking-wider ${rc.codeText} leading-none">${rc.code}</span>
-                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white text-slate-600 border border-slate-200/90 leading-none">Max ${rc.maxCap}</span>
-              </div>
+              <div class="text-[10px] font-black uppercase tracking-wider ${rc.codeText} leading-none mb-1">${rc.code}</div>
               <div class="text-sm font-black text-slate-900 leading-tight">${rc.name}</div>
               <div class="text-[11px] font-medium text-slate-600 mt-0.5">${rc.role}</div>
             </td>
@@ -1296,34 +1293,34 @@
       <div class="w-full max-w-[1240px] mx-auto bg-white rounded-3xl border border-slate-300 shadow-lg overflow-hidden">
         
         <!-- EN-TÊTE INSTITUTIONNEL DU PLANNING -->
-        <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white px-7 py-5 border-b border-slate-800">
+        <div class="bg-gradient-to-r from-blue-600 via-blue-700 to-teal-600 text-white px-7 py-5 border-b border-blue-500/30">
           <div class="flex items-center justify-between gap-6">
             <div class="flex items-center gap-4 min-w-0 flex-1">
               <div class="w-16 h-16 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
                 <img src="logo-chul.png" alt="Logo CHUL" class="w-full h-full object-contain">
               </div>
               <div class="min-w-0">
-                <div class="text-[11px] font-extrabold uppercase tracking-widest text-blue-300">
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-blue-100">
                   Centre Hospitalier Universitaire de Libreville (CHUL) • Urgences Pédiatriques
                 </div>
                 <h1 class="text-2xl font-black text-white tracking-tight leading-tight mt-0.5">
                   Planning Hebdomadaire des Rotations Cliniques
                 </h1>
-                <div class="text-xs text-slate-300 font-medium mt-1">
+                <div class="text-xs text-blue-50/90 font-medium mt-1">
                   Affectation officielle par secteur : Triage • Piquage • Déchocage • Observation
                 </div>
               </div>
             </div>
 
             <div class="text-right shrink-0">
-              <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-black shadow-xs">
-                <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/15 border border-white/30 text-white text-sm font-black shadow-xs">
+                <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                 </svg>
                 <span>Semaine du Lundi ${formatDateShort(s1.targetMonday)} au Dimanche ${formatDateShort(s1.targetSunday)}</span>
               </div>
-              <div class="text-[11px] font-semibold text-blue-200/90 mt-1.5">
-                Alternance hebdomadaire Matinée (07h30–12h00) / Après-midi (12h00–17h00)
+              <div class="text-[11px] font-semibold text-blue-100 mt-1.5">
+                Alternance hebdomadaire Matin / Après-midi
               </div>
             </div>
           </div>
